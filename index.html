@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VertiGo — Interactive App Prototype (1:1 UI Replica)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue-primary: #0068B5;
+      --blue-dark: #005494;
+      --teal-tile: #008B7D;
+      --slate-tile: #526A85;
+      --brown-tile: #7A3E00;
+      --surface-card: #F3F3FA;
+      --surface-dialog: #EEF0F7;
+      --surface-option: #F6F7FC;
+      --surface-option-active: #DCEAF7;
+      --text-primary: #222328;
+      --text-secondary: #686A73;
+      --green-check: #4CAF50;
+      --green-badge-bg: #E6F4E8;
+      --green-badge-fg: #2E7D32;
+      --amber-badge-bg: #FFF6DC;
+      --amber-badge-fg: #E69500;
+      --warn-text: #C59B00;
+      --card-shadow: 0 2px 6px rgba(18, 22, 33, 0.14), 0 1px 2px rgba(18, 22, 33, 0.08);
+      --dialog-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      --menu-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+      --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: #E8EDF4;
+    }
+
+    /* Desktop presentation layout */
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 20px;
+    }
+
+    /* Phone Shell */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      max-height: calc(100vh - 36px);
+      background: #FFFFFF;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(10, 25, 47, 0.28), 0 0 0 9px #1B1E24, 0 0 0 11px #3B404B;
+      flex-shrink: 0;
+    }
+
+    /* Android Status Bar */
+    .status-bar {
+      height: 30px;
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12.5px;
+      font-weight: 500;
+      flex-shrink: 0;
+      user-select: none;
+      z-index: 30;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-pill {
+      background: rgba(255, 255, 255, 0.9);
+      color: #004E8A;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      line-height: 1.1;
+    }
+
+    /* Top App Bar */
+    .app-bar {
+      height: 54px;
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      padding: 0 6px 0 8px;
+      gap: 4px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 25;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .app-bar-title {
+      flex: 1;
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0.1px;
+      margin-left: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0px;
+    }
+
+    /* Main Scrollable Viewport */
+    .screen-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+    }
+
+    .screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+    }
+
+    /* Cards */
+    .m-card {
+      background: var(--surface-card);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 16px 18px;
+    }
+
+    .details-card {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .field-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      padding-right: 12px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .field-value {
+      font-size: 16px;
+      color: var(--text-primary);
+      min-height: 20px;
+      word-break: break-word;
+    }
+
+    .edit-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #1A1A1D;
+      flex-shrink: 0;
+    }
+
+    .edit-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    /* Tests Completed Card */
+    .section-heading {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2C2D33;
+      margin: 0 0 12px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      color: #34363D;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .m-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      border: 1.8px solid #757780;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .m-checkbox.checked {
+      background: var(--green-check);
+      border-color: var(--green-check);
+    }
+
+    /* 4-Tile Action Grid Card */
+    .tiles-card {
+      background: #F6F7FC;
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      padding: 12px;
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .test-tile {
+      border: none;
+      border-radius: 18px;
+      aspect-ratio: 1 / 1.07;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 14px 10px;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .test-tile:hover {
+      filter: brightness(1.06);
+    }
+
+    .test-tile:active {
+      transform: scale(0.97);
+    }
+
+    .tile-teal { background: var(--teal-tile); }
+    .tile-blue { background: var(--blue-primary); }
+    .tile-slate { background: var(--slate-tile); }
+    .tile-brown { background: var(--brown-tile); }
+
+    /* Result Cards */
+    .result-status-card {
+      background: var(--surface-card);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-status-card.clickable {
+      cursor: pointer;
+    }
+
+    .result-status-card.clickable:active {
+      transform: scale(0.99);
+    }
+
+    .status-header-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-halo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-halo.green { background: var(--green-badge-bg); }
+    .status-halo.amber { background: var(--amber-badge-bg); }
+
+    .status-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .status-circle.green { background: var(--green-badge-fg); }
+    .status-circle.amber { background: var(--amber-badge-fg); }
+
+    .status-title {
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .status-title.green { color: var(--green-badge-fg); }
+    .status-title.amber { color: var(--amber-badge-fg); }
+
+    .quality-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 2px 0;
+      user-select: none;
+    }
+
+    .quality-label {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--warn-text);
+    }
+
+    .quality-label.ok {
+      color: var(--green-badge-fg);
+    }
+
+    .quality-details {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border-left: 3px solid var(--warn-text);
+    }
+
+    .metrics-block {
+      font-size: 15px;
+      line-height: 1.48;
+      color: #2A2B30;
+    }
+
+    /* Visualization & Recording sections */
+    .subsection-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 4px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #2B2C32;
+    }
+
+    .media-card {
+      background: #F6F7FC;
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 10px;
+      position: relative;
+    }
+
+    .plot-wrapper {
+      background: #FFFFFF;
+      border: 1px solid #E2E4EC;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fullscreen-fab {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(74, 76, 82, 0.85);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .fullscreen-fab:hover {
+      background: rgba(54, 56, 62, 0.95);
+    }
+
+    .video-box {
+      background: #000000;
+      border-radius: 12px;
+      height: 196px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-portrait-canvas {
+      width: 112px;
+      height: 100%;
+      display: block;
+    }
+
+    .video-center-play {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.88);
+      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .video-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+      padding: 12px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #FFFFFF;
+    }
+
+    .video-scrubber {
+      width: 100%;
+      accent-color: #FFFFFF;
+      height: 4px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .video-ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .video-ctrl-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ctrl-mini-btn {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.50);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 20px;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 318px;
+      background: var(--surface-dialog);
+      border-radius: 26px;
+      box-shadow: var(--dialog-shadow);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 86%;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 400;
+      color: #2A2B30;
+      margin: 0;
+    }
+
+    .modal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-card {
+      border: none;
+      background: var(--surface-option);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: background 0.14s ease, transform 0.1s ease;
+      width: 100%;
+    }
+
+    .option-card:hover {
+      background: #E8EEF8;
+    }
+
+    .option-card:active {
+      transform: scale(0.985);
+    }
+
+    .option-card.highlighted {
+      background: var(--surface-option-active);
+    }
+
+    .option-card-icon {
+      color: #464850;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-card-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .option-title {
+      font-size: 16px;
+      font-weight: 400;
+      color: #232429;
+    }
+
+    .option-sub {
+      font-size: 13.5px;
+      color: #4F5159;
+      line-height: 1.3;
+    }
+
+    /* Overflow Dropdown Menu (matches 7.jpeg) */
+    .overflow-menu {
+      position: absolute;
+      top: 34px;
+      right: 46px;
+      width: 214px;
+      background: #F4F4FB;
+      border-radius: 6px;
+      box-shadow: var(--menu-shadow);
+      padding: 6px 0;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .overflow-item {
+      border: none;
+      background: transparent;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: #25262B;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .overflow-item:hover {
+      background: rgba(0, 104, 181, 0.08);
+    }
+
+    .overflow-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      background: transparent;
+    }
+
+    /* Case Details Screen */
+    .disclaimer-banner {
+      background: #FDE4E4;
+      color: #8E1B1B;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .disclaimer-ok {
+      border: none;
+      background: transparent;
+      color: var(--blue-primary);
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .exam-list-card {
+      background: var(--surface-card);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .exam-badge-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .fab-pill {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 104, 181, 0.38);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* Camera Screen */
+    .camera-viewport {
+      flex: 1;
+      background: radial-gradient(circle at 50% 42%, #191E26 0%, #060709 74%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 26px;
+      overflow: hidden;
+    }
+
+    .camera-contour {
+      position: absolute;
+      inset: 14px 20px 24px;
+      pointer-events: none;
+    }
+
+    .camera-top-banner {
+      background: rgba(14, 16, 20, 0.78);
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 13.5px;
+      line-height: 1.38;
+      max-width: 320px;
+      z-index: 2;
+    }
+
+    .camera-center-prompt {
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      z-index: 2;
+      padding: 0 12px;
+    }
+
+    .camera-timer-pill {
+      background: rgba(211, 47, 47, 0.9);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .camera-bottom-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .camera-flip-btn {
+      position: absolute;
+      left: 26px;
+      background: transparent;
+      border: none;
+      color: #D4D7DF;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .record-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid #FFFFFF;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .record-dot {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #E53935;
+      transition: all 0.15s ease;
+    }
+
+    .record-dot.recording {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+    }
+
+    /* Questionnaire Form Screen */
+    .q-item-card {
+      background: var(--surface-card);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .q-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #232429;
+    }
+
+    .q-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .q-chip {
+      border: 1px solid #C5C8D4;
+      background: #FFFFFF;
+      color: #2E3038;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+
+    .q-chip.selected {
+      background: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    .primary-btn {
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .text-btn {
+      background: transparent;
+      color: var(--blue-primary);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .elevated-pill-btn {
+      background: #F7F8FD;
+      color: var(--blue-primary);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+    }
+
+    .m-input, .m-textarea, .m-select {
+      width: 100%;
+      border: 1.5px solid #6E717A;
+      border-radius: 6px;
+      background: transparent;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: #222328;
+      outline: none;
+    }
+
+    .m-input:focus, .m-textarea:focus, .m-select:focus {
+      border-color: var(--blue-primary);
+    }
+
+    /* Navigation Drawer */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-panel {
+      width: 270px;
+      height: 100%;
+      background: #FFFFFF;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-header {
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      padding: 22px 18px 18px;
+    }
+
+    .drawer-list {
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-item {
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: #25262C;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .drawer-item:hover {
+      background: #EEF3FA;
+    }
+
+    /* Snackbar */
+    .snackbar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 60px;
+      background: #2C2E35;
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 60;
+      animation: fadeUp 0.18s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Android Bottom Navigation Bar */
+    .android-nav {
+      height: 46px;
+      background: #0D0E12;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .nav-sys-btn {
+      border: none;
+      background: transparent;
+      color: #E2E4EC;
+      width: 56px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 999px;
+    }
+
+    .nav-sys-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* External UXDM Prototype Control Panel (outside phone) */
+    .uxdm-panel {
+      width: 310px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid #DCE2EC;
+    }
+
+    .uxdm-panel.hidden {
+      display: none;
+    }
+
+    .uxdm-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .uxdm-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    .uxdm-sub {
+      font-size: 12px;
+      color: #64748B;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .jump-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .jump-btn {
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #1E293B;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.12s ease;
+    }
+
+    .jump-btn:hover {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+    }
+
+    .jump-btn.active {
+      background: #DBEAFE;
+      border-color: var(--blue-primary);
+      color: #004E8A;
+      font-weight: 600;
+    }
+
+    .jump-tag {
+      font-size: 10.5px;
+      background: #E2E8F0;
+      color: #475569;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .uxdm-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .uxdm-btn {
+      flex: 1;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .uxdm-btn:hover {
+      background: #F1F5F9;
+    }
+
+    .floating-restore-panel {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      z-index: 100;
+      display: none;
+    }
+
+    .floating-restore-panel.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Mobile / narrow screens */
+    @media (max-width: 540px) {
+      .stage {
+        padding: 0;
+        display: block;
+        height: 100%;
+      }
+      .phone-frame {
+        width: 100%;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .uxdm-panel, .floating-restore-panel {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button id="restorePanelBtn" class="floating-restore-panel" onclick="toggleTestingMode(false)">
+    Show UXDM Controls
+  </button>
+
+  <div class="stage">
+    <!-- Smartphone Frame -->
+    <div class="phone-frame" id="phoneFrame">
+      <!-- Android Status Bar -->
+      <div class="status-bar">
+        <div class="status-left">
+          <span>12:30</span>
+          <span class="status-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+              <polyline points="16 7 22 7 22 13" />
+            </svg>
+            BSE Sensex
+          </span>
+          <span class="status-dot"></span>
+        </div>
+        <div class="status-right">
+          <!-- Muted speaker -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+          <!-- 5G -->
+          <span style="font-size:10px;font-weight:700;line-height:1;">5G</span>
+          <!-- Signal -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="2" y="15" width="3" height="6" rx="0.5" />
+            <rect x="7" y="11" width="3" height="10" rx="0.5" />
+            <rect x="12" y="7" width="3" height="14" rx="0.5" />
+            <rect x="17" y="3" width="3" height="18" rx="0.5" />
+          </svg>
+          <span class="battery-pill">62</span>
+        </div>
+      </div>
+
+      <!-- Dynamic App Content -->
+      <div id="appRoot" class="screen-viewport"></div>
+
+      <!-- Android System Nav Bar -->
+      <div class="android-nav">
+        <button class="nav-sys-btn" title="Back" onclick="handleSystemBack()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button class="nav-sys-btn" title="Home (Examination Details)" onclick="goHomeScreen()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <rect x="4" y="4" width="16" height="16" rx="5" />
+          </svg>
+        </button>
+        <button class="nav-sys-btn" title="Quick Screen Switcher" onclick="openRecentsModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="5" x2="6" y2="19" />
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="18" y1="5" x2="18" y2="19" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- External UXDM Control Panel -->
+    <aside class="uxdm-panel" id="uxdmPanel">
+      <div class="uxdm-header">
+        <h2 class="uxdm-title">UXDM Prototype Controls</h2>
+        <span class="jump-tag">1:1 As-Is</span>
+      </div>
+      <p class="uxdm-sub">
+        Click inside the phone naturally, or jump directly to any of the 8 reference screenshots &amp; extra app screens:
+      </p>
+      <div class="jump-list" id="jumpList"></div>
+      <div class="uxdm-actions">
+        <button class="uxdm-btn" onclick="resetPrototype()">Reset Prototype</button>
+        <button class="uxdm-btn" onclick="toggleTestingMode(true)">Testing Mode</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const INITIAL_STATE = () => ({
+      screen: 'examDetails', // 'caseDetails' | 'examDetails' | 'questionnaireForm' | 'camera' | 'nystagmusCompact' | 'testResult'
+      history: [],
+      modal: null, // null | 'selectQuestionnaire' | 'selectVideoPurpose' | 'chooseVideoSource' | 'editField' | 'recordingNote' | 'manualResult' | 'galleryPicker' | 'filePicker' | 'uploading' | 'allTests' | 'fullscreenPlot' | 'fullscreenVideo' | 'recents'
+      overflowOpen: false,
+      drawerOpen: false,
+      snackbar: null,
+      testingMode: false,
+
+      // Case & Exam data
+      caseNumber: '001-50',
+      disclaimerVisible: true,
+      patientDetailsExpanded: false,
+      examinations: [
+        { id: 'exam-1', created: '19.11.2026 13:58' }
+      ],
+      examName: '',
+      examNote: '',
+
+      // Edit dialog temp
+      editFieldTarget: null, // 'name' | 'note' | 'caseNumber'
+      editFieldDraft: '',
+
+      // Active flow context
+      activeQuestionnaireType: 'Anamnesis',
+      activeTestCategory: 'Nystagmus Test', // 'Nystagmus Test' | 'Head Impulse Test' | 'Test of Skew'
+      activePurpose: 'Spontaneous Nystagmus', // 'Spontaneous Nystagmus' | 'Gaze-Evoked Nystagmus' | 'Head Impulse Test' | 'Test of Skew'
+      activeSourceLabel: 'camera',
+      selectedResultId: 'spont-default',
+
+      // Camera & Recording Note state
+      cameraRecording: false,
+      cameraElapsedSec: 0,
+      cameraStepIdx: 0,
+      cameraFrontFacing: false,
+      frameRateChecking: true,
+      recordingNoteDraft: '',
+
+      // Manual Result Draft
+      manualDraft: {
+        verdict: 'Peripheral',
+        quality: 'Warning',
+        gaze: 'Horizontal Right',
+        beats: '2 rightward beats: SPV=57.1 °/s,',
+        bps: 'BPS=0.4 /s'
+      },
+
+      // Completed flags
+      completed: {
+        questionnaire: false,
+        nystagmus: false,
+        headImpulse: false,
+        skew: false
+      },
+
+      // Questionnaire answers
+      questionnaireAnswers: {
+        Anamnesis: {
+          onset: 'Sudden onset',
+          duration: 'Hours to days',
+          trigger: 'Head movement',
+          symptoms: 'Nausea / Vomiting'
+        },
+        VSS: {
+          q1: '2 - Several times',
+          q2: '1 - A few times',
+          q3: '3 - Quite often'
+        }
+      },
+
+      // Recorded Test Results
+      results: {
+        'spont-default': {
+          id: 'spont-default',
+          category: 'Nystagmus Test',
+          title: 'Spontaneous Nystagmus',
+          headerTitle: 'Spontaneous ...',
+          quality: 'Warning',
+          qualityExpanded: false,
+          qualityMessage: 'Slight head motion detected between 0:02 and 0:04. Eye tracking confidence remains sufficient for SPV estimation.',
+          verdict: 'Peripheral',
+          lines: [
+            'Nystagmus Type: Peripheral',
+            'Front gaze: Horizontal Right',
+            '2 rightward beats: SPV=57.1 °/s,',
+            'BPS=0.4 /s'
+          ],
+          durationSec: 5
+        }
+      },
+
+      // Video Player state
+      videoPlaying: false,
+      videoTimeSec: 0,
+      videoMuted: false
+    });
+
+    let state = INITIAL_STATE();
+    let cameraInterval = null;
+    let videoInterval = null;
+    let snackbarTimeout = null;
+    let fpsTimeout = null;
+    let activePresetId = 'shot1';
+
+    // =========================================================================
+    // SVG Icons (Inline for offline / file:// reliability)
+    // =========================================================================
+    const ICONS = {
+      back: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+      dots: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`,
+      menu: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`,
+      plus: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      pencil: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>`,
+      checkWhite: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      checkBadge: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      questionBadge: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+      tileQuestionnaire: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 6v12a2 2 0 0 0 2 2h10" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/><rect x="8" y="3" width="12" height="14" rx="2" fill="#FFFFFF"/><path d="M12.2 8.2a2 2 0 1 1 2.8 1.8c-.7.4-1 .8-1 1.5" stroke="#008B7D" stroke-width="1.9" stroke-linecap="round"/><circle cx="14" cy="13.8" r="1" fill="#008B7D"/></svg>`,
+      tileEye: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" fill="#FFFFFF"/><circle cx="12" cy="12" r="3.6" fill="#0068B5"/><circle cx="12" cy="12" r="1.5" fill="#FFFFFF"/></svg>`,
+      tileHeadImpulse: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 0 1 7.7 5.8"/><path d="M20 13.8a8 8 0 0 1-3.8 5"/><path d="M12 20a8 8 0 0 1-5.8-2.4"/><path d="M4.2 13.5A8 8 0 0 1 7.8 5.2"/><polyline points="12 1.8 12 6.2 8.2 4.8" fill="#FFFFFF" stroke="none"/><polygon points="12,1.5 15.5,4.2 11.8,6.8" fill="#FFFFFF" stroke="none"/></svg>`,
+      tileHand: `<svg width="34" height="34" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M18.5 9.5a1.1 1.1 0 0 0-1.1 1.1V13h-.6V5.6a1.1 1.1 0 0 0-2.2 0V12h-.7V4.3a1.15 1.15 0 0 0-2.3 0V12h-.7V5.4a1.1 1.1 0 0 0-2.2 0v7.4l-1.5-2.1a1.15 1.15 0 0 0-1.9 1.3l2.6 5.2A5.5 5.5 0 0 0 13 20.5h1.5a5.1 5.1 0 0 0 5.1-5.1v-4.8a1.1 1.1 0 0 0-1.1-1.1z"/></svg>`,
+      camcorder: `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>`,
+      gallerySearch: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h7"/><polyline points="4 16 8.5 11.5 12 15"/><circle cx="17" cy="9" r="3.2"/><line x1="19.5" y1="11.5" x2="22" y2="14"/></svg>`,
+      folder: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4.5l2 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>`,
+      manualResult: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M6.5 10.5h2l1.2-2.8 1.8 5.2 1.2-2.4H14"/><line x1="15.3" y1="15.3" x2="21" y2="21" stroke-width="2.3"/></svg>`,
+      chevronDown: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      chartIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="#0068B5"><rect x="3" y="3" width="18" height="18" rx="3.5"/><rect x="7" y="12" width="2.2" height="5" fill="#FFFFFF"/><rect x="10.9" y="8" width="2.2" height="9" fill="#FFFFFF"/><rect x="14.8" y="10.5" width="2.2" height="6.5" fill="#FFFFFF"/></svg>`,
+      cameraSmallBlue: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#0068B5"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>`,
+      fullscreen: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="4 9 4 4 9 4"/><polyline points="15 4 20 4 20 9"/><polyline points="20 15 20 20 15 20"/><polyline points="9 20 4 20 4 15"/></svg>`,
+      repeat: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#42444C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
+      listIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#42444C" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="#42444C"/><circle cx="4" cy="12" r="1" fill="#42444C"/><circle cx="4" cy="18" r="1" fill="#42444C"/></svg>`,
+      download: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#42444C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+    };
+
+    // =========================================================================
+    // Nystagmus SVG Plot Generator (Matches 7.jpeg)
+    // =========================================================================
+    function buildPlotSVG(result) {
+      const verdictLower = (result.verdict || 'Peripheral').toLowerCase();
+      return `
+        <svg viewBox="0 0 560 310" width="100%" style="display:block;background:#FFFFFF;">
+          <text x="280" y="16" text-anchor="middle" font-size="8.5" font-family="Roboto,sans-serif" fill="#222" font-weight="700">Nystagmus Report</text>
+          <text x="280" y="25" text-anchor="middle" font-size="6.8" font-family="Roboto,sans-serif" fill="#444">Verdict: ${escapeHtml(verdictLower)} | Rightwards, Count: 2, Direction: 0.00 | Mean SPV: 57.14 °/s</text>
+          <text x="280" y="34" text-anchor="middle" font-size="7.5" font-family="Roboto,sans-serif" fill="#222" font-weight="600">Left eye horizontal</text>
+
+          <!-- Plot Grid Frame -->
+          <rect x="28" y="42" width="516" height="252" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="0.9"/>
+
+          <!-- Vertical & Horizontal Grid Lines -->
+          ${Array.from({ length: 13 }, (_, i) => {
+            const x = 28 + (516 / 13) * (i + 1);
+            return `<line x1="${x.toFixed(1)}" y1="42" x2="${x.toFixed(1)}" y2="294" stroke="#E0E0E0" stroke-width="0.7"/>`;
+          }).join('')}
+          ${Array.from({ length: 7 }, (_, i) => {
+            const y = 42 + (252 / 8) * (i + 1);
+            return `<line x1="28" y1="${y.toFixed(1)}" x2="544" y2="${y.toFixed(1)}" stroke="#E0E0E0" stroke-width="0.7"/>`;
+          }).join('')}
+
+          <!-- Shaded Beat Bands (Light Blue slow-phase + Red fast-phase) -->
+          <rect x="225" y="42" width="21" height="252" fill="rgba(116, 130, 246, 0.28)" />
+          <rect x="246" y="42" width="4.5" height="252" fill="rgba(239, 83, 80, 0.30)" />
+
+          <rect x="427" y="42" width="13" height="252" fill="rgba(116, 130, 246, 0.28)" />
+          <rect x="440" y="42" width="4" height="252" fill="rgba(239, 83, 80, 0.30)" />
+
+          <!-- Horizontal Eye Position Curve (Purple trace matching 7.jpeg) -->
+          <polyline fill="none" stroke="#9B6FB0" stroke-width="1.25" points="
+            28,176 37,164 46,161 56,158 67,156 76,155 83,163 87,183 94,183 97,294
+            122,294 128,163 136,118 144,68 153,48 164,43 190,43 200,47 212,62 222,126 227,294
+          " />
+          <!-- Beat 1 ramp inside blue band -->
+          <polyline fill="none" stroke="#7A7FB8" stroke-width="1.2" points="227,294 246,245 251,294" />
+          <!-- Second segment -->
+          <polyline fill="none" stroke="#9B6FB0" stroke-width="1.25" points="
+            318,294 328,158 345,108 352,107 372,110 388,113 402,118 416,120 427,125
+            440,118 456,114 480,104 510,98 544,97
+          " />
+          <!-- Axis Ticks -->
+          <line x1="24" y1="88" x2="28" y2="88" stroke="#777" stroke-width="0.9"/>
+          <line x1="24" y1="158" x2="28" y2="158" stroke="#777" stroke-width="0.9"/>
+          <line x1="24" y1="228" x2="28" y2="228" stroke="#777" stroke-width="0.9"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // Canvas Simulated Recording Frame (Matches 7.jpeg / 8.jpeg)
+    // =========================================================================
+    function drawVideoFrame() {
+      const canvases = document.querySelectorAll('.video-portrait-canvas');
+      if (!canvases.length) return;
+      const t = state.videoTimeSec;
+      const beatCycle = (t % 1.8) / 1.8;
+      // Nystagmus slow rightward drift + fast leftward snap
+      const gazeOffsetX = beatCycle < 0.82 ? (beatCycle / 0.82) * 3.5 - 1.5 : 2.0 - ((beatCycle - 0.82) / 0.18) * 3.5;
+
+      canvases.forEach(canvas => {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Soft indoor room wall background
+        const bgGrad = ctx.createLinearGradient(0, 0, w, 0);
+        bgGrad.addColorStop(0, '#9DA4AD');
+        bgGrad.addColorStop(0.5, '#C4C8CE');
+        bgGrad.addColorStop(1, '#797E86');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Navy sweater shoulders
+        ctx.fillStyle = '#1D3354';
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h + 12, w * 0.62, 54, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Neck
+        ctx.fillStyle = '#D5A78C';
+        ctx.fillRect(w / 2 - 15, h * 0.65, 30, 38);
+
+        // Head / Face
+        ctx.fillStyle = '#E3B89C';
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h * 0.45, 34, 48, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair
+        ctx.fillStyle = '#2B231E';
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h * 0.23, 35, 22, 0, Math.PI * 0.9, Math.PI * 2.1);
+        ctx.fill();
+
+        // Beard / Stubble
+        ctx.fillStyle = 'rgba(42, 33, 27, 0.72)';
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h * 0.59, 30, 25, 0, 0, Math.PI);
+        ctx.fill();
+
+        // Eyebrows
+        ctx.strokeStyle = '#2B231E';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - 24, h * 0.36);
+        ctx.quadraticCurveTo(w / 2 - 14, h * 0.34, w / 2 - 5, h * 0.36);
+        ctx.moveTo(w / 2 + 5, h * 0.36);
+        ctx.quadraticCurveTo(w / 2 + 14, h * 0.34, w / 2 + 24, h * 0.36);
+        ctx.stroke();
+
+        // Eyes (sclera + moving iris)
+        const eyeY = h * 0.42;
+        [-14, 14].forEach(dx => {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(w / 2 + dx, eyeY, 8.5, 4.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#3B281B';
+          ctx.beginPath();
+          ctx.arc(w / 2 + dx + gazeOffsetX, eyeY, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0D0D0D';
+          ctx.beginPath();
+          ctx.arc(w / 2 + dx + gazeOffsetX, eyeY, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Nose & Mouth
+        ctx.strokeStyle = 'rgba(130, 82, 58, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(w / 2, h * 0.43);
+        ctx.lineTo(w / 2 - 3, h * 0.53);
+        ctx.lineTo(w / 2 + 3, h * 0.53);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#9E6254';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - 9, h * 0.61);
+        ctx.quadraticCurveTo(w / 2, h * 0.63, w / 2 + 9, h * 0.61);
+        ctx.stroke();
+      });
+    }
+
+    // =========================================================================
+    // Helpers & Navigation
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(sec) {
+      const s = Math.floor(sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function formatTimerMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const r = sec % 60;
+      return `${m < 10 ? '0' : ''}${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function showSnackbar(msg) {
+      state.snackbar = msg;
+      render();
+      clearTimeout(snackbarTimeout);
+      snackbarTimeout = setTimeout(() => {
+        state.snackbar = null;
+        render();
+      }, 2600);
+    }
+
+    function navigateTo(screenName, pushHistory = true) {
+      stopCameraTimer();
+      stopVideoPlayback();
+      state.overflowOpen = false;
+      state.drawerOpen = false;
+      if (pushHistory && state.screen !== screenName) {
+        state.history.push(state.screen);
+      }
+      state.screen = screenName;
+      state.modal = null;
+      render();
+    }
+
+    function goBack() {
+      state.overflowOpen = false;
+      if (state.drawerOpen) {
+        state.drawerOpen = false;
+        render();
+        return;
+      }
+      if (state.modal) {
+        state.modal = null;
+        render();
+        return;
+      }
+      stopCameraTimer();
+      stopVideoPlayback();
+      if (state.history.length > 0) {
+        state.screen = state.history.pop();
+      } else if (state.screen === 'examDetails') {
+        state.screen = 'caseDetails';
+      } else {
+        state.screen = 'examDetails';
+      }
+      render();
+    }
+
+    function handleSystemBack() {
+      goBack();
+    }
+
+    function goHomeScreen() {
+      stopCameraTimer();
+      stopVideoPlayback();
+      state.modal = null;
+      state.overflowOpen = false;
+      state.drawerOpen = false;
+      state.screen = 'examDetails';
+      state.history = [];
+      render();
+    }
+
+    function openRecentsModal() {
+      state.modal = 'recents';
+      render();
+    }
+
+    // =========================================================================
+    // Flow Actions
+    // =========================================================================
+    function openEditField(target) {
+      state.editFieldTarget = target;
+      if (target === 'name') state.editFieldDraft = state.examName;
+      else if (target === 'note') state.editFieldDraft = state.examNote;
+      else if (target === 'caseNumber') state.editFieldDraft = state.caseNumber;
+      state.modal = 'editField';
+      render();
+    }
+
+    function saveEditField() {
+      if (state.editFieldTarget === 'name') state.examName = state.editFieldDraft.trim();
+      else if (state.editFieldTarget === 'note') state.examNote = state.editFieldDraft.trim();
+      else if (state.editFieldTarget === 'caseNumber' && state.editFieldDraft.trim()) {
+        state.caseNumber = state.editFieldDraft.trim();
+      }
+      state.modal = null;
+      render();
+    }
+
+    function toggleCompletedFlag(key) {
+      state.completed[key] = !state.completed[key];
+      render();
+    }
+
+    function onTileClick(tile) {
+      if (tile === 'questionnaire') {
+        state.modal = 'selectQuestionnaire';
+        render();
+      } else if (tile === 'nystagmus') {
+        state.activeTestCategory = 'Nystagmus Test';
+        if (state.completed.nystagmus) {
+          state.selectedResultId = state.results['gaze-default'] ? 'gaze-default' : 'spont-default';
+          navigateTo('testResult');
+        } else {
+          state.modal = 'selectVideoPurpose';
+          render();
+        }
+      } else if (tile === 'headImpulse') {
+        state.activeTestCategory = 'Head Impulse Test';
+        state.activePurpose = 'Head Impulse Test';
+        if (state.completed.headImpulse && state.results['hit-default']) {
+          state.selectedResultId = 'hit-default';
+          navigateTo('testResult');
+        } else {
+          state.modal = 'chooseVideoSource';
+          render();
+        }
+      } else if (tile === 'skew') {
+        state.activeTestCategory = 'Test of Skew';
+        state.activePurpose = 'Test of Skew';
+        if (state.completed.skew && state.results['skew-default']) {
+          state.selectedResultId = 'skew-default';
+          navigateTo('testResult');
+        } else {
+          state.modal = 'chooseVideoSource';
+          render();
+        }
+      }
+    }
+
+    function selectQuestionnaire(type) {
+      state.activeQuestionnaireType = type;
+      navigateTo('questionnaireForm');
+    }
+
+    function setQAnswer(qType, key, val) {
+      state.questionnaireAnswers[qType][key] = val;
+      render();
+    }
+
+    function saveQuestionnaire() {
+      state.completed.questionnaire = true;
+      navigateTo('examDetails', false);
+      showSnackbar(`${state.activeQuestionnaireType} saved`);
+    }
+
+    function selectVideoPurpose(purpose) {
+      state.activeTestCategory = 'Nystagmus Test';
+      state.activePurpose = purpose;
+      state.modal = 'chooseVideoSource';
+      render();
+    }
+
+    function selectVideoSource(idx) {
+      if (idx === 0 || idx === 1) {
+        state.activeSourceLabel = idx === 0 ? 'In-app camera' : 'Native camera';
+        state.cameraRecording = false;
+        state.cameraElapsedSec = 0;
+        state.cameraStepIdx = 0;
+        navigateTo('camera');
+      } else if (idx === 2) {
+        state.modal = 'galleryPicker';
+        render();
+      } else if (idx === 3) {
+        state.modal = 'filePicker';
+        render();
+      } else if (idx === 4) {
+        state.modal = 'manualResult';
+        render();
+      }
+    }
+
+    // Camera logic
+    function toggleCameraRecord() {
+      if (!state.cameraRecording) {
+        state.cameraRecording = true;
+        state.cameraElapsedSec = 0;
+        state.cameraStepIdx = 0;
+        clearInterval(cameraInterval);
+        cameraInterval = setInterval(() => {
+          state.cameraElapsedSec += 1;
+          if (state.activePurpose === 'Gaze-Evoked Nystagmus') {
+            state.cameraStepIdx = Math.min(3, Math.floor(state.cameraElapsedSec / 10));
+          }
+          render();
+        }, 1000);
+        render();
+      } else {
+        stopCameraTimer();
+        openRecordingNoteModal();
+      }
+    }
+
+    function stopCameraTimer() {
+      state.cameraRecording = false;
+      clearInterval(cameraInterval);
+      cameraInterval = null;
+    }
+
+    function openRecordingNoteModal() {
+      state.frameRateChecking = true;
+      state.recordingNoteDraft = '';
+      state.modal = 'recordingNote';
+      render();
+      clearTimeout(fpsTimeout);
+      fpsTimeout = setTimeout(() => {
+        state.frameRateChecking = false;
+        render();
+      }, 700);
+    }
+
+    function uploadRecording() {
+      state.modal = 'uploading';
+      render();
+      setTimeout(() => {
+        const resId = createOrUpdateResultFromFlow();
+        state.selectedResultId = resId;
+        state.modal = null;
+        navigateTo('testResult', false);
+        showSnackbar('Analysis Complete');
+      }, 900);
+    }
+
+    function createOrUpdateResultFromFlow() {
+      if (state.activePurpose === 'Spontaneous Nystagmus') {
+        state.completed.nystagmus = true;
+        state.results['spont-default'] = {
+          id: 'spont-default',
+          category: 'Nystagmus Test',
+          title: 'Spontaneous Nystagmus',
+          headerTitle: 'Spontaneous ...',
+          quality: 'Warning',
+          qualityExpanded: false,
+          qualityMessage: 'Slight head motion detected. Verify eye visibility in preview.',
+          verdict: 'Peripheral',
+          lines: [
+            'Nystagmus Type: Peripheral',
+            'Front gaze: Horizontal Right',
+            '2 rightward beats: SPV=57.1 °/s,',
+            'BPS=0.4 /s'
+          ],
+          durationSec: Math.max(5, state.cameraElapsedSec || 5)
+        };
+        return 'spont-default';
+      }
+      if (state.activePurpose === 'Gaze-Evoked Nystagmus') {
+        state.completed.nystagmus = true;
+        state.results['gaze-default'] = {
+          id: 'gaze-default',
+          category: 'Nystagmus Test',
+          title: 'Gaze-Evoked Nystagmus',
+          headerTitle: 'Gaze-Evoked ...',
+          quality: 'OK',
+          qualityExpanded: false,
+          qualityMessage: 'All 4 gaze holding intervals captured clearly.',
+          verdict: 'Peripheral',
+          lines: [
+            'Nystagmus Type: Unidirectional Right',
+            'Lateral gaze: Left -, Right +',
+            '3 rightward beats: SPV=42.8 °/s,',
+            'BPS=0.6 /s'
+          ],
+          durationSec: Math.max(12, state.cameraElapsedSec || 12)
+        };
+        return 'gaze-default';
+      }
+      if (state.activePurpose === 'Head Impulse Test') {
+        state.completed.headImpulse = true;
+        state.results['hit-default'] = {
+          id: 'hit-default',
+          category: 'Head Impulse Test',
+          title: 'Head Impulse Test',
+          headerTitle: 'Head Impulse...',
+          quality: 'Warning',
+          qualityExpanded: false,
+          qualityMessage: 'Peak head velocity was slightly low on 1 leftward impulse.',
+          verdict: 'Peripheral',
+          lines: [
+            'VOR Gain (Right): 0.54 (reduced)',
+            'VOR Gain (Left): 0.91 (normal)',
+            'Corrective saccades: Rightward overt'
+          ],
+          durationSec: Math.max(6, state.cameraElapsedSec || 6)
+        };
+        return 'hit-default';
+      }
+      state.completed.skew = true;
+      state.results['skew-default'] = {
+        id: 'skew-default',
+        category: 'Test of Skew',
+        title: 'Test of Skew',
+        headerTitle: 'Test of Skew',
+        quality: 'OK',
+        qualityExpanded: false,
+        qualityMessage: 'Alternating eye uncover transitions captured without occlusion.',
+        verdict: 'Normal',
+        lines: [
+          'Vertical Misalignment: None detected',
+          'Corrective vertical saccade: Negative'
+        ],
+        durationSec: Math.max(5, state.cameraElapsedSec || 5)
+      };
+      return 'skew-default';
+    }
+
+    function saveManualResult() {
+      const d = state.manualDraft;
+      const id =
+        state.activePurpose === 'Gaze-Evoked Nystagmus' ? 'gaze-default' :
+        state.activePurpose === 'Head Impulse Test' ? 'hit-default' :
+        state.activePurpose === 'Test of Skew' ? 'skew-default' : 'spont-default';
+
+      if (id === 'spont-default' || id === 'gaze-default') state.completed.nystagmus = true;
+      if (id === 'hit-default') state.completed.headImpulse = true;
+      if (id === 'skew-default') state.completed.skew = true;
+
+      state.results[id] = {
+        id,
+        category: state.activeTestCategory,
+        title: state.activePurpose,
+        headerTitle: state.activePurpose.length > 14 ? state.activePurpose.slice(0, 12) + '...' : state.activePurpose,
+        quality: d.quality,
+        qualityExpanded: false,
+        qualityMessage: d.quality === 'Warning'
+          ? 'Manual override applied with quality warning flag.'
+          : 'Manual result verified with acceptable video quality.',
+        verdict: d.verdict,
+        lines: [
+          `Nystagmus Type: ${d.verdict}`,
+          `Front gaze: ${d.gaze}`,
+          d.beats,
+          d.bps
+        ],
+        durationSec: 5
+      };
+      state.selectedResultId = id;
+      state.modal = null;
+      navigateTo('testResult', false);
+      showSnackbar('Manual result saved');
+    }
+
+    // Video Player Controls
+    function toggleVideoPlay() {
+      const res = state.results[state.selectedResultId] || state.results['spont-default'];
+      if (state.videoPlaying) {
+        stopVideoPlayback();
+        render();
+      } else {
+        if (state.videoTimeSec >= res.durationSec) state.videoTimeSec = 0;
+        state.videoPlaying = true;
+        clearInterval(videoInterval);
+        videoInterval = setInterval(() => {
+          state.videoTimeSec += 0.1;
+          if (state.videoTimeSec >= res.durationSec) {
+            state.videoTimeSec = 0;
+            stopVideoPlayback();
+          }
+          updateVideoUIOnly();
+        }, 100);
+        render();
+      }
+    }
+
+    function stopVideoPlayback() {
+      state.videoPlaying = false;
+      clearInterval(videoInterval);
+      videoInterval = null;
+    }
+
+    function seekVideo(val) {
+      state.videoTimeSec = parseFloat(val);
+      updateVideoUIOnly();
+    }
+
+    function updateVideoUIOnly() {
+      const res = state.results[state.selectedResultId] || state.results['spont-default'];
+      document.querySelectorAll('.video-scrubber').forEach(el => {
+        el.value = state.videoTimeSec;
+      });
+      document.querySelectorAll('.video-time-label').forEach(el => {
+        el.textContent = `${formatTime(state.videoTimeSec)} / ${formatTime(res.durationSec)}`;
+      });
+      drawVideoFrame();
+    }
+
+    // Overflow Actions
+    function triggerRepeatAnalysis() {
+      state.overflowOpen = false;
+      state.modal = 'uploading';
+      render();
+      setTimeout(() => {
+        state.modal = null;
+        render();
+        showSnackbar('Analysis re-run complete');
+      }, 850);
+    }
+
+    function triggerSavePlot() {
+      state.overflowOpen = false;
+      render();
+      showSnackbar('Plot saved to Downloads (nystagmus_report.svg)');
+    }
+
+    function triggerSaveVideo() {
+      state.overflowOpen = false;
+      render();
+      showSnackbar('Video saved to Downloads (recording.mp4)');
+    }
+
+    // =========================================================================
+    // UXDM Quick-Jump Presets (1:1 mapping to screenshots/1.jpeg–8.jpeg)
+    // =========================================================================
+    const PRESETS = [
+      { id: 'shot1', label: '1. Examination Details', tag: '1.jpeg' },
+      { id: 'shot2', label: '2. Select Questionnaire', tag: '2.jpeg' },
+      { id: 'shot3', label: '3. Select Video Purpose', tag: '3.jpeg' },
+      { id: 'shot4', label: '4. Nystagmus Analysis Complete', tag: '4.jpeg' },
+      { id: 'shot5', label: '5. Nystagmus + Purpose Modal', tag: '5.jpeg' },
+      { id: 'shot6', label: '6. Choose Video Source', tag: '6.jpeg' },
+      { id: 'shot7', label: '7. Spontaneous Result + Menu', tag: '7.jpeg' },
+      { id: 'shot8', label: '8. Spontaneous Result + Modal', tag: '8.jpeg' },
+      { id: 'case', label: 'Case Details (Back arrow)', tag: 'Guide' },
+      { id: 'camera', label: 'Camera Viewfinder', tag: 'Slide 9' }
+    ];
+
+    function applyPreset(id) {
+      stopCameraTimer();
+      stopVideoPlayback();
+      activePresetId = id;
+      state.drawerOpen = false;
+      state.overflowOpen = false;
+      state.modal = null;
+
+      if (id === 'shot1') {
+        state.screen = 'examDetails';
+      } else if (id === 'shot2') {
+        state.screen = 'examDetails';
+        state.modal = 'selectQuestionnaire';
+      } else if (id === 'shot3') {
+        state.screen = 'examDetails';
+        state.modal = 'selectVideoPurpose';
+      } else if (id === 'shot4') {
+        state.completed.nystagmus = true;
+        state.screen = 'nystagmusCompact';
+      } else if (id === 'shot5') {
+        state.completed.nystagmus = true;
+        state.screen = 'nystagmusCompact';
+        state.modal = 'selectVideoPurpose';
+      } else if (id === 'shot6') {
+        state.screen = 'examDetails';
+        state.modal = 'chooseVideoSource';
+      } else if (id === 'shot7') {
+        state.completed.nystagmus = true;
+        state.selectedResultId = 'spont-default';
+        state.screen = 'testResult';
+        state.overflowOpen = true;
+      } else if (id === 'shot8') {
+        state.completed.nystagmus = true;
+        state.selectedResultId = 'spont-default';
+        state.screen = 'testResult';
+        state.modal = 'selectVideoPurpose';
+      } else if (id === 'case') {
+        state.screen = 'caseDetails';
+      } else if (id === 'camera') {
+        state.activePurpose = 'Spontaneous Nystagmus';
+        state.screen = 'camera';
+      }
+      render();
+    }
+
+    function resetPrototype() {
+      stopCameraTimer();
+      stopVideoPlayback();
+      const testing = state.testingMode;
+      state = INITIAL_STATE();
+      state.testingMode = testing;
+      activePresetId = 'shot1';
+      render();
+      showSnackbar('Prototype reset to initial state');
+    }
+
+    function toggleTestingMode(hide) {
+      state.testingMode = hide;
+      document.getElementById('uxdmPanel').classList.toggle('hidden', hide);
+      document.getElementById('restorePanelBtn').classList.toggle('visible', hide);
+    }
+
+    // =========================================================================
+    // Rendering
+    // =========================================================================
+    function renderAppBar() {
+      let title = 'Examination Details';
+      let showPlus = false;
+      let showDots = false;
+
+      if (state.screen === 'caseDetails') {
+        title = 'Case Details';
+      } else if (state.screen === 'examDetails') {
+        title = 'Examination Details';
+        showDots = true;
+      } else if (state.screen === 'questionnaireForm') {
+        title = state.activeQuestionnaireType;
+      } else if (state.screen === 'camera') {
+        title = 'Camera';
+      } else if (state.screen === 'nystagmusCompact') {
+        title = 'Nystagmus T...';
+        showPlus = true;
+        showDots = true;
+      } else if (state.screen === 'testResult') {
+        const res = state.results[state.selectedResultId] || state.results['spont-default'];
+        title = res.headerTitle;
+        showPlus = true;
+        showDots = true;
+      }
+
+      return `
+        <header class="app-bar">
+          <button class="icon-btn" aria-label="Back" onclick="goBack()">${ICONS.back}</button>
+          <div class="app-bar-title">${escapeHtml(title)}</div>
+          <div class="app-bar-actions">
+            ${showPlus ? `<button class="icon-btn" aria-label="Add test" onclick="openPlusAction()">${ICONS.plus}</button>` : ''}
+            ${showDots ? `<button class="icon-btn" aria-label="More options" onclick="toggleOverflowMenu(event)">${ICONS.dots}</button>` : ''}
+            <button class="icon-btn" aria-label="Navigation menu" onclick="toggleDrawer(true)">${ICONS.menu}</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function openPlusAction() {
+      if (state.screen === 'nystagmusCompact' || (state.results[state.selectedResultId]?.category === 'Nystagmus Test')) {
+        state.modal = 'selectVideoPurpose';
+      } else {
+        state.modal = 'chooseVideoSource';
+      }
+      render();
+    }
+
+    function toggleOverflowMenu(e) {
+      e.stopPropagation();
+      state.overflowOpen = !state.overflowOpen;
+      render();
+    }
+
+    function toggleDrawer(open) {
+      state.drawerOpen = open;
+      render();
+    }
+
+    function renderScreenBody() {
+      if (state.screen === 'caseDetails') {
+        return `
+          ${state.disclaimerVisible ? `
+            <div class="disclaimer-banner">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9B1C1C" stroke-width="2" style="flex-shrink:0;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span style="flex:1;">Not for diagnosis or therapy, only for research and development!</span>
+              <button class="disclaimer-ok" onclick="state.disclaimerVisible=false;render();">Ok</button>
+            </div>
+          ` : ''}
+          <div class="screen-scroll" style="padding-bottom:84px;">
+            <div class="m-card" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="field-row" onclick="openEditField('caseNumber')">
+                <div class="field-meta">
+                  <span class="field-label">Case Number</span>
+                  <span class="field-value">${escapeHtml(state.caseNumber)}</span>
+                </div>
+                <button class="edit-btn" aria-label="Edit case number">${ICONS.pencil}</button>
+              </div>
+              <div style="border-top:1px solid #E4E6F0;padding-top:10px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="state.patientDetailsExpanded=!state.patientDetailsExpanded;render();">
+                  <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#2E3038;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#454750" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.2"/><path d="M14 10h4M14 14h4"/></svg>
+                    Optional Patient Details
+                  </div>
+                  <span>${ICONS.chevronDown}</span>
+                </div>
+                ${state.patientDetailsExpanded ? `
+                  <div style="margin-top:10px;font-size:13px;color:#5D606B;line-height:1.5;">
+                    Age group: 55+ years &middot; Study arm: Emergency / Vestibular Screening
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <h3 style="margin:6px 2px 0;font-size:20px;font-weight:700;color:#2C2D33;">Examinations</h3>
+
+            ${state.examinations.map(ex => `
+              <div class="exam-list-card" onclick="navigateTo('examDetails')">
+                <div class="exam-badge-circle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+                    <rect x="4" y="6" width="16" height="14" rx="2"/>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    <line x1="12" y1="10" x2="12" y2="16"/>
+                    <line x1="9" y1="13" x2="15" y2="13"/>
+                  </svg>
+                </div>
+                <div style="flex:1;font-size:14.5px;color:#2D2E35;">
+                  Created: ${escapeHtml(ex.created)}
+                </div>
+                <button class="edit-btn" style="color:#C62828;" onclick="event.stopPropagation();showSnackbar('Cannot delete active demo examination');" aria-label="Delete">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                </button>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A5C66" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            `).join('')}
+          </div>
+          <button class="fab-pill" onclick="addNewExamination()">
+            ${ICONS.plus}
+            New Examination
+          </button>
+        `;
+      }
+
+      if (state.screen === 'examDetails') {
+        const c = state.completed;
+        return `
+          <div class="screen-scroll">
+            <div class="m-card details-card">
+              <div class="field-row" onclick="openEditField('name')">
+                <div class="field-meta">
+                  <span class="field-label">Name</span>
+                  <span class="field-value">${escapeHtml(state.examName)}</span>
+                </div>
+                <button class="edit-btn" aria-label="Edit Name">${ICONS.pencil}</button>
+              </div>
+              <div class="field-row" onclick="openEditField('note')">
+                <div class="field-meta">
+                  <span class="field-label">Note</span>
+                  <span class="field-value">${escapeHtml(state.examNote)}</span>
+                </div>
+                <button class="edit-btn" aria-label="Edit Note">${ICONS.pencil}</button>
+              </div>
+            </div>
+
+            <div class="m-card">
+              <h2 class="section-heading">Tests Completed</h2>
+              <div class="checklist-grid">
+                <div class="check-item" onclick="toggleCompletedFlag('questionnaire')">
+                  <span class="m-checkbox ${c.questionnaire ? 'checked' : ''}">${c.questionnaire ? ICONS.checkWhite : ''}</span>
+                  <span>Questionnaire</span>
+                </div>
+                <div class="check-item" onclick="toggleCompletedFlag('nystagmus')">
+                  <span class="m-checkbox ${c.nystagmus ? 'checked' : ''}">${c.nystagmus ? ICONS.checkWhite : ''}</span>
+                  <span>Nystagmus Test</span>
+                </div>
+                <div class="check-item" onclick="toggleCompletedFlag('headImpulse')">
+                  <span class="m-checkbox ${c.headImpulse ? 'checked' : ''}">${c.headImpulse ? ICONS.checkWhite : ''}</span>
+                  <span>Head Impulse Test</span>
+                </div>
+                <div class="check-item" onclick="toggleCompletedFlag('skew')">
+                  <span class="m-checkbox ${c.skew ? 'checked' : ''}">${c.skew ? ICONS.checkWhite : ''}</span>
+                  <span>Test of Skew</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tiles-card">
+              <div class="tiles-grid">
+                <button class="test-tile tile-teal" onclick="onTileClick('questionnaire')">
+                  ${ICONS.tileQuestionnaire}
+                  <span>Questionnaire</span>
+                </button>
+                <button class="test-tile tile-blue" onclick="onTileClick('nystagmus')">
+                  ${ICONS.tileEye}
+                  <span>Nystagmus Test</span>
+                </button>
+                <button class="test-tile tile-slate" onclick="onTileClick('headImpulse')">
+                  ${ICONS.tileHeadImpulse}
+                  <span>Head Impulse Test</span>
+                </button>
+                <button class="test-tile tile-brown" onclick="onTileClick('skew')">
+                  ${ICONS.tileHand}
+                  <span>Test of Skew</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.screen === 'questionnaireForm') {
+        const isAnamnesis = state.activeQuestionnaireType === 'Anamnesis';
+        const ans = state.questionnaireAnswers[state.activeQuestionnaireType];
+        const questions = isAnamnesis
+          ? [
+              { key: 'onset', label: '1. How did the dizziness symptoms begin?', options: ['Sudden onset', 'Gradual onset', 'Recurrent attacks'] },
+              { key: 'duration', label: '2. Typical duration of dizziness episodes?', options: ['Seconds', 'Minutes', 'Hours to days', 'Continuous'] },
+              { key: 'trigger', label: '3. Primary trigger for symptoms?', options: ['Head movement', 'Standing up', 'Spontaneous / at rest'] },
+              { key: 'symptoms', label: '4. Accompanying symptoms?', options: ['Nausea / Vomiting', 'Hearing loss / Tinnitus', 'Headache', 'None'] }
+            ]
+          : [
+              { key: 'q1', label: '1. Feeling that things are spinning or moving around (past 12 months)', options: ['0 - Never', '1 - A few times', '2 - Several times', '3 - Quite often', '4 - Very often'] },
+              { key: 'q2', label: '2. Feeling unsteady, about to lose balance', options: ['0 - Never', '1 - A few times', '2 - Several times', '3 - Quite often', '4 - Very often'] },
+              { key: 'q3', label: '3. Nausea or vomiting accompanied by dizziness', options: ['0 - Never', '1 - A few times', '2 - Several times', '3 - Quite often', '4 - Very often'] }
+            ];
+
+        return `
+          <div class="screen-scroll">
+            <div style="font-size:13px;color:#5D606B;padding:0 2px;">
+              ${isAnamnesis ? 'Physician-led interview &middot; Study ID ' + escapeHtml(state.caseNumber) : 'Vertigo Symptom Scale (VSS) &middot; Patient self-report'}
+            </div>
+            ${questions.map(q => `
+              <div class="q-item-card">
+                <div class="q-title">${q.label}</div>
+                <div class="q-chips">
+                  ${q.options.map(opt => `
+                    <button class="q-chip ${ans[q.key] === opt ? 'selected' : ''}" onclick="setQAnswer('${state.activeQuestionnaireType}', '${q.key}', '${opt.replace(/'/g, "\\'")}')">
+                      ${escapeHtml(opt)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+              <button class="text-btn" onclick="goBack()">Cancel</button>
+              <button class="primary-btn" onclick="saveQuestionnaire()">Save Questionnaire</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.screen === 'camera') {
+        const purpose = state.activePurpose;
+        let topText = 'Ask the patient to look straight ahead into the camera without deliberately fixating.';
+        let centerText = 'Keep head still<br>Record at least 20s';
+
+        if (purpose === 'Gaze-Evoked Nystagmus') {
+          const steps = [
+            '1/4 Look Left (10s)',
+            '2/4 Look Right (10s)',
+            '3/4 Look Up (10s)',
+            '4/4 Look Straight (10s)'
+          ];
+          topText = 'Keep head aligned straight ahead while eyes follow each gaze instruction.';
+          centerText = state.cameraRecording ? steps[state.cameraStepIdx] : 'Gaze-Evoked<br>4 Gaze Directions';
+        } else if (purpose === 'Head Impulse Test') {
+          topText = 'Ask the patient to look straight into the camera.';
+          centerText = 'Fixate on camera<br>Perform Head Impulse<br>Test';
+        } else if (purpose === 'Test of Skew') {
+          topText = 'Ask the patient to fixate on the camera while alternately covering each eye.';
+          centerText = 'Fixate on camera<br>Perform Test of Skew';
+        }
+
+        return `
+          <div class="camera-viewport">
+            <svg class="camera-contour" viewBox="0 0 320 560" preserveAspectRatio="none">
+              <path d="M160 22 C230 22 288 84 294 180 C306 190 310 228 296 248 C294 370 238 518 160 518 C82 518 26 370 24 248 C10 228 14 190 26 180 C32 84 90 22 160 22 Z"
+                    fill="none" stroke="#0B5EA8" stroke-width="2" opacity="0.85"/>
+            </svg>
+            <div class="camera-top-banner">${topText}</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2;">
+              ${state.cameraRecording ? `
+                <div class="camera-timer-pill">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#FFF;"></span>
+                  REC ${formatTimerMMSS(state.cameraElapsedSec)}
+                </div>
+              ` : ''}
+              <div class="camera-center-prompt">${centerText}</div>
+            </div>
+            <div class="camera-bottom-bar">
+              <button class="camera-flip-btn" title="Switch camera" onclick="state.cameraFrontFacing=!state.cameraFrontFacing;showSnackbar(state.cameraFrontFacing?'Front camera active':'Rear camera active')">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <path d="M14.5 11.5A3 3 0 0 0 9.5 11"/>
+                  <path d="M9.5 14.5a3 3 0 0 0 5 .5"/>
+                </svg>
+              </button>
+              <button class="record-ring" aria-label="Record video" onclick="toggleCameraRecord()">
+                <span class="record-dot ${state.cameraRecording ? 'recording' : ''}"></span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.screen === 'nystagmusCompact') {
+        return `
+          <div class="screen-scroll">
+            <div class="result-status-card clickable" onclick="state.selectedResultId='spont-default';navigateTo('testResult');" title="Tap to open Spontaneous Nystagmus details">
+              <div class="status-header-row">
+                <span class="status-halo green">
+                  <span class="status-circle green">${ICONS.checkBadge}</span>
+                </span>
+                <h2 class="status-title green">Analysis Complete</h2>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.screen === 'testResult') {
+        const res = state.results[state.selectedResultId] || state.results['spont-default'];
+        const isAmber = res.verdict === 'Inconclusive';
+        const isWarn = res.quality === 'Warning';
+
+        return `
+          <div class="screen-scroll">
+            <div class="result-status-card">
+              <div class="status-header-row">
+                <span class="status-halo ${isAmber ? 'amber' : 'green'}">
+                  <span class="status-circle ${isAmber ? 'amber' : 'green'}">
+                    ${isAmber ? ICONS.questionBadge : ICONS.checkBadge}
+                  </span>
+                </span>
+                <h2 class="status-title ${isAmber ? 'amber' : 'green'}">Analysis Complete</h2>
+              </div>
+
+              <div class="quality-row" onclick="state.results['${res.id}'].qualityExpanded=!state.results['${res.id}'].qualityExpanded;render();">
+                <span class="quality-label ${isWarn ? '' : 'ok'}">Video Quality: ${escapeHtml(res.quality)}</span>
+                <span style="color:#454750;transform:${res.qualityExpanded ? 'rotate(180deg)' : 'none'};transition:transform 0.15s;">${ICONS.chevronDown}</span>
+              </div>
+
+              ${res.qualityExpanded ? `
+                <div class="quality-details">${escapeHtml(res.qualityMessage)}</div>
+              ` : ''}
+
+              <div class="metrics-block">
+                ${res.lines.map(line => `<div>${escapeHtml(line)}</div>`).join('')}
+              </div>
+            </div>
+
+            <div class="subsection-header">
+              ${ICONS.chartIcon}
+              <span>Visualization</span>
+            </div>
+
+            <div class="media-card">
+              <div class="plot-wrapper">
+                ${buildPlotSVG(res)}
+                <button class="fullscreen-fab" aria-label="Expand plot" onclick="state.modal='fullscreenPlot';render();">
+                  ${ICONS.fullscreen}
+                </button>
+              </div>
+            </div>
+
+            <div class="subsection-header">
+              ${ICONS.cameraSmallBlue}
+              <span>Recording</span>
+            </div>
+
+            <div class="media-card">
+              <div class="video-box">
+                <canvas class="video-portrait-canvas" width="112" height="196"></canvas>
+                ${!state.videoPlaying ? `
+                  <button class="video-center-play" aria-label="Play recording" onclick="toggleVideoPlay()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 19,12 7,19"/></svg>
+                  </button>
+                ` : ''}
+                <div class="video-controls">
+                  <input class="video-scrubber" type="range" min="0" max="${res.durationSec}" step="0.1" value="${state.videoTimeSec}" oninput="seekVideo(this.value)" />
+                  <div class="video-ctrl-row">
+                    <div class="video-ctrl-left">
+                      <button class="ctrl-mini-btn" onclick="toggleVideoPlay()" aria-label="Play or pause">
+                        ${state.videoPlaying
+                          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>`
+                          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`}
+                      </button>
+                      <button class="ctrl-mini-btn" onclick="state.videoMuted=!state.videoMuted;render();" aria-label="Toggle mute">
+                        ${state.videoMuted
+                          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
+                          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`}
+                      </button>
+                      <span class="video-time-label">${formatTime(state.videoTimeSec)} / ${formatTime(res.durationSec)}</span>
+                    </div>
+                    <button class="ctrl-mini-btn" aria-label="Fullscreen video" onclick="state.modal='fullscreenVideo';render();">
+                      ${ICONS.fullscreen}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function addNewExamination() {
+      const n = state.examinations.length + 1;
+      state.examinations.unshift({ id: `exam-${n}`, created: '28.11.2026 15:40' });
+      render();
+      showSnackbar('New examination created');
+    }
+
+    function renderOverflowMenu() {
+      if (!state.overflowOpen) return '';
+      if (state.screen === 'examDetails') {
+        return `
+          <div class="overflow-backdrop" onclick="state.overflowOpen=false;render();"></div>
+          <div class="overflow-menu" onclick="event.stopPropagation()">
+            <button class="overflow-item" onclick="state.overflowOpen=false;navigateTo('caseDetails');">
+              ${ICONS.listIcon}
+              <span>Show Case Details</span>
+            </button>
+            <button class="overflow-item" onclick="resetPrototype()">
+              ${ICONS.repeat}
+              <span>Reset Tests</span>
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="overflow-backdrop" onclick="state.overflowOpen=false;render();"></div>
+        <div class="overflow-menu" onclick="event.stopPropagation()">
+          <button class="overflow-item" onclick="triggerRepeatAnalysis()">
+            ${ICONS.repeat}
+            <span>Repeat analysis</span>
+          </button>
+          <button class="overflow-item" onclick="state.overflowOpen=false;state.modal='allTests';render();">
+            ${ICONS.listIcon}
+            <span>Show all tests</span>
+          </button>
+          <button class="overflow-item" onclick="triggerSavePlot()">
+            ${ICONS.download}
+            <span>Save Plot</span>
+          </button>
+          <button class="overflow-item" onclick="triggerSaveVideo()">
+            ${ICONS.download}
+            <span>Save Video</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      if (!state.modal) return '';
+
+      if (state.modal === 'selectQuestionnaire') {
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">Select questionnaire</h3>
+              <div class="modal-options">
+                <button class="option-card" onclick="selectQuestionnaire('Anamnesis')">
+                  <span class="option-title">Anamnesis</span>
+                </button>
+                <button class="option-card" onclick="selectQuestionnaire('VSS')">
+                  <span class="option-title">VSS</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'selectVideoPurpose') {
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">Select Video Purpose</h3>
+              <div class="modal-options">
+                <button class="option-card" onclick="selectVideoPurpose('Spontaneous Nystagmus')">
+                  <span class="option-title">Spontaneous Nystagmus</span>
+                </button>
+                <button class="option-card" onclick="selectVideoPurpose('Gaze-Evoked Nystagmus')">
+                  <span class="option-title">Gaze-Evoked Nystagmus</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'chooseVideoSource') {
+        const items = [
+          { icon: ICONS.camcorder, title: 'Record New Video', sub: 'Use camera to record a new video', highlight: true },
+          { icon: ICONS.camcorder, title: 'Record New Video', sub: 'Use native camera to record a new video', highlight: false },
+          { icon: ICONS.gallerySearch, title: 'Pick existing Video', sub: 'Pick a video from your gallery', highlight: false },
+          { icon: ICONS.folder, title: 'Pick existing Video', sub: 'Pick a video file from your device', highlight: false },
+          { icon: ICONS.manualResult, title: 'Manually set result', sub: 'Manually set result for testing purposes', highlight: false }
+        ];
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" style="max-width:336px;padding:22px 18px;" onclick="event.stopPropagation()">
+              <h3 class="modal-title">Choose Video Source</h3>
+              <div class="modal-options">
+                ${items.map((it, i) => `
+                  <button class="option-card ${it.highlight ? 'highlighted' : ''}" onclick="selectVideoSource(${i})">
+                    <span class="option-card-icon">${it.icon}</span>
+                    <span class="option-card-text">
+                      <span class="option-title">${it.title}</span>
+                      <span class="option-sub">${it.sub}</span>
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'editField') {
+        const title =
+          state.editFieldTarget === 'name' ? 'Edit Name' :
+          state.editFieldTarget === 'note' ? 'Edit Note' : 'Edit Case Number';
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">${title}</h3>
+              <input class="m-input" type="text" value="${escapeHtml(state.editFieldDraft)}" oninput="state.editFieldDraft=this.value" placeholder="Enter value..." autofocus />
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button class="text-btn" onclick="state.modal=null;render();">Cancel</button>
+                <button class="elevated-pill-btn" onclick="saveEditField()">Save</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'recordingNote') {
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">Recording Note</h3>
+              <div style="text-align:center;font-size:13.5px;color:#4C4F59;">
+                ${state.frameRateChecking ? 'Checking frame rate...' : 'Frame rate OK (30 fps)'}
+              </div>
+              <div style="font-size:14.5px;color:#2E3038;line-height:1.4;">
+                Add an optional note for this recording:
+              </div>
+              <div>
+                <textarea class="m-textarea" rows="3" maxlength="4095" placeholder="Enter note (optional)" oninput="state.recordingNoteDraft=this.value;document.getElementById('noteCounter').textContent=this.value.length+'/4095';">${escapeHtml(state.recordingNoteDraft)}</textarea>
+                <div id="noteCounter" style="text-align:right;font-size:11.5px;color:#626570;margin-top:4px;">${state.recordingNoteDraft.length}/4095</div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;">
+                <button class="text-btn" onclick="state.modal=null;render();">Cancel</button>
+                <button class="elevated-pill-btn" onclick="uploadRecording()">Upload</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'galleryPicker' || state.modal === 'filePicker') {
+        const isGallery = state.modal === 'galleryPicker';
+        const files = isGallery
+          ? [
+              { name: 'VID_20261119_135821.mp4', meta: '0:22 · 1080p · Camera' },
+              { name: 'VID_20261119_140210.mp4', meta: '0:41 · 1080p · Camera' }
+            ]
+          : [
+              { name: 'patient_001_50_spont_nyst.mp4', meta: '14.2 MB · Downloads' },
+              { name: 'patient_001_50_vhit_demo.mp4', meta: '9.8 MB · Documents' }
+            ];
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">${isGallery ? 'Select from Gallery' : 'Select Video File'}</h3>
+              <div class="modal-options">
+                ${files.map(f => `
+                  <button class="option-card" onclick="openRecordingNoteModal()">
+                    <span class="option-card-icon">${isGallery ? ICONS.gallerySearch : ICONS.folder}</span>
+                    <span class="option-card-text">
+                      <span class="option-title" style="font-size:14.5px;word-break:break-all;">${f.name}</span>
+                      <span class="option-sub">${f.meta}</span>
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'manualResult') {
+        const d = state.manualDraft;
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">Manually set result</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <label style="font-size:12.5px;color:#555;">Nystagmus Type / Verdict
+                  <select class="m-select" onchange="state.manualDraft.verdict=this.value">
+                    ${['Peripheral', 'Central', 'None', 'Inconclusive'].map(v => `<option value="${v}" ${d.verdict === v ? 'selected' : ''}>${v}</option>`).join('')}
+                  </select>
+                </label>
+                <label style="font-size:12.5px;color:#555;">Video Quality
+                  <select class="m-select" onchange="state.manualDraft.quality=this.value">
+                    ${['Warning', 'OK'].map(v => `<option value="${v}" ${d.quality === v ? 'selected' : ''}>${v}</option>`).join('')}
+                  </select>
+                </label>
+                <label style="font-size:12.5px;color:#555;">Front gaze
+                  <input class="m-input" value="${escapeHtml(d.gaze)}" oninput="state.manualDraft.gaze=this.value" />
+                </label>
+                <label style="font-size:12.5px;color:#555;">Beat summary
+                  <input class="m-input" value="${escapeHtml(d.beats)}" oninput="state.manualDraft.beats=this.value" />
+                </label>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button class="text-btn" onclick="state.modal=null;render();">Cancel</button>
+                <button class="elevated-pill-btn" onclick="saveManualResult()">Apply</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'uploading') {
+        return `
+          <div class="modal-backdrop">
+            <div class="modal-dialog" style="align-items:center;text-align:center;padding:28px 24px;">
+              <svg width="42" height="42" viewBox="0 0 50 50">
+                <circle cx="25" cy="25" r="20" fill="none" stroke="#0068B5" stroke-width="5" stroke-dasharray="85 40" stroke-linecap="round">
+                  <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.9s" repeatCount="indefinite"/>
+                </circle>
+              </svg>
+              <div style="font-size:16px;font-weight:500;">Uploading &amp; Analyzing...</div>
+              <div style="font-size:13px;color:#5E616D;">Extracting eye-movement trace</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'allTests') {
+        const list = Object.values(state.results);
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">All Recorded Tests</h3>
+              <div class="modal-options">
+                <button class="option-card" onclick="state.modal=null;navigateTo('nystagmusCompact');">
+                  <span class="option-card-text">
+                    <span class="option-title">Nystagmus Test (Summary)</span>
+                    <span class="option-sub">Compact status view (Screenshot 4)</span>
+                  </span>
+                </button>
+                ${list.map(r => `
+                  <button class="option-card" onclick="state.selectedResultId='${r.id}';state.modal=null;navigateTo('testResult');">
+                    <span class="option-card-text">
+                      <span class="option-title">${escapeHtml(r.title)}</span>
+                      <span class="option-sub">Quality: ${escapeHtml(r.quality)} &middot; ${escapeHtml(r.verdict)}</span>
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'fullscreenPlot') {
+        const res = state.results[state.selectedResultId] || state.results['spont-default'];
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" style="max-width:356px;padding:16px;" onclick="event.stopPropagation()">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:15px;">Visualization — ${escapeHtml(res.title)}</strong>
+                <button class="text-btn" style="padding:4px 8px;" onclick="state.modal=null;render();">Close</button>
+              </div>
+              <div class="plot-wrapper">${buildPlotSVG(res)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'fullscreenVideo') {
+        const res = state.results[state.selectedResultId] || state.results['spont-default'];
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" style="max-width:356px;padding:14px;background:#111318;color:#FFF;" onclick="event.stopPropagation()">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:15px;">Recording Preview</strong>
+                <button class="text-btn" style="color:#90CAF9;padding:4px 8px;" onclick="state.modal=null;render();">Close</button>
+              </div>
+              <div class="video-box" style="height:360px;">
+                <canvas class="video-portrait-canvas" width="160" height="360" style="width:180px;"></canvas>
+                ${!state.videoPlaying ? `
+                  <button class="video-center-play" onclick="toggleVideoPlay()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 19,12 7,19"/></svg>
+                  </button>
+                ` : ''}
+                <div class="video-controls">
+                  <input class="video-scrubber" type="range" min="0" max="${res.durationSec}" step="0.1" value="${state.videoTimeSec}" oninput="seekVideo(this.value)" />
+                  <div class="video-ctrl-row">
+                    <span class="video-time-label">${formatTime(state.videoTimeSec)} / ${formatTime(res.durationSec)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === 'recents') {
+        return `
+          <div class="modal-backdrop" onclick="state.modal=null;render();">
+            <div class="modal-dialog" onclick="event.stopPropagation()">
+              <h3 class="modal-title">Switch Screen</h3>
+              <div class="modal-options">
+                <button class="option-card" onclick="applyPreset('shot1')"><span class="option-title">Examination Details</span></button>
+                <button class="option-card" onclick="applyPreset('case')"><span class="option-title">Case Details (${escapeHtml(state.caseNumber)})</span></button>
+                <button class="option-card" onclick="applyPreset('shot4')"><span class="option-title">Nystagmus T... (Compact)</span></button>
+                <button class="option-card" onclick="applyPreset('shot7')"><span class="option-title">Spontaneous ... (Detailed)</span></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function renderDrawer() {
+      if (!state.drawerOpen) return '';
+      return `
+        <div class="drawer-backdrop" onclick="toggleDrawer(false)">
+          <div class="drawer-panel" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+              <div style="font-size:20px;font-weight:700;">VertiGo</div>
+              <div style="font-size:13px;opacity:0.9;margin-top:4px;">Study ID: ${escapeHtml(state.caseNumber)}</div>
+            </div>
+            <div class="drawer-list">
+              <button class="drawer-item" onclick="navigateTo('caseDetails')">Case Details</button>
+              <button class="drawer-item" onclick="navigateTo('examDetails')">Examination Details</button>
+              <button class="drawer-item" onclick="state.drawerOpen=false;state.modal='selectQuestionnaire';render();">Questionnaires</button>
+              <button class="drawer-item" onclick="state.drawerOpen=false;state.modal='allTests';render();">All Recorded Tests</button>
+              <button class="drawer-item" style="color:#B91C1C;" onclick="resetPrototype()">Reset Demo Data</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJumpList() {
+      const container = document.getElementById('jumpList');
+      container.innerHTML = PRESETS.map(p => `
+        <button class="jump-btn ${activePresetId === p.id ? 'active' : ''}" onclick="applyPreset('${p.id}')">
+          <span>${p.label}</span>
+          <span class="jump-tag">${p.tag}</span>
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      root.innerHTML = `
+        ${renderAppBar()}
+        ${renderScreenBody()}
+        ${renderOverflowMenu()}
+        ${renderModal()}
+        ${renderDrawer()}
+        ${state.snackbar ? `<div class="snackbar">${escapeHtml(state.snackbar)}</div>` : ''}
+      `;
+      drawVideoFrame();
+      renderJumpList();
+    }
+
+    // Initial mount
+    render();
+  </script>
+</body>
+</html>
