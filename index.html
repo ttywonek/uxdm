@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>VertiGo — Interactive App Prototype (1:1 UI Replica)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -313,16 +313,29 @@
       padding: 12px;
     }
 
+    .screen-scroll.exam-home .tiles-card {
+      flex: 1;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+    }
+
     .tiles-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
 
+    .screen-scroll.exam-home .tiles-grid {
+      flex: 1;
+      grid-template-rows: 1fr 1fr;
+    }
+
     .test-tile {
       border: none;
       border-radius: 18px;
-      aspect-ratio: 1 / 1.07;
+      min-height: 104px;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1196,6 +1209,9 @@
 
     /* Mobile / narrow screens */
     @media (max-width: 540px) {
+      html, body {
+        background: #FFFFFF;
+      }
       .stage {
         padding: 0;
         display: block;
@@ -1208,8 +1224,70 @@
         border-radius: 0;
         box-shadow: none;
       }
-      .uxdm-panel, .floating-restore-panel {
+      .status-bar,
+      .android-nav,
+      .uxdm-panel,
+      .floating-restore-panel {
         display: none !important;
+      }
+      .app-bar {
+        padding-top: env(safe-area-inset-top);
+        height: calc(54px + env(safe-area-inset-top));
+      }
+      .screen-scroll {
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Compact spacing for mobile & shorter viewports so 4-tile menu fits cleanly */
+    @media (max-width: 540px), (max-height: 760px) {
+      .screen-scroll.exam-home {
+        padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+        gap: 10px;
+      }
+      .exam-home .details-card {
+        padding: 10px 14px;
+        gap: 6px;
+      }
+      .exam-home .field-row {
+        min-height: 36px;
+      }
+      .exam-home .m-card {
+        padding: 12px 14px;
+      }
+      .exam-home .section-heading {
+        font-size: 16.5px;
+        margin-bottom: 8px;
+      }
+      .exam-home .checklist-grid {
+        gap: 8px 12px;
+      }
+      .exam-home .check-item {
+        font-size: 13.5px;
+        gap: 8px;
+      }
+      .exam-home .tiles-card {
+        padding: 10px;
+      }
+      .exam-home .tiles-grid {
+        gap: 10px;
+      }
+      .exam-home .test-tile {
+        gap: 8px;
+        padding: 10px 8px;
+        font-size: 14px;
+        border-radius: 16px;
+      }
+    }
+
+    @media (max-height: 720px) {
+      .modal-dialog {
+        padding: 18px 16px;
+        gap: 12px;
+      }
+      .option-card {
+        padding: 12px 14px;
+        gap: 12px;
       }
     }
   </style>
@@ -2228,7 +2306,7 @@
       if (state.screen === 'examDetails') {
         const c = state.completed;
         return `
-          <div class="screen-scroll">
+          <div class="screen-scroll exam-home">
             <div class="m-card details-card">
               <div class="field-row" onclick="openEditField('name')">
                 <div class="field-meta">
